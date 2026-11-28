@@ -762,3 +762,31 @@ Server responded with HTTP `200 OK`. Response returned signed JWT token (`eyJhbG
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `API_TC_003`: Security Gatekeeper Guardrail (Unauthenticated Request)
+
+* **Module:** API Security & Authorization Filter
+* **Test Type:** Negative Security Testing / Access Control Guardrail
+* **HTTP Method:** `GET`
+* **Endpoint URL:** `https://applyflow-api-yiet.onrender.com/api/v1/applications`
+* **Objective:** Verify that calling protected endpoints without an authentication token is strictly blocked by the Spring Security filter, preventing data exposure.
+* **Preconditions:** Client is anonymous (no `Authorization` header provided).
+
+#### Request Specification:
+* **Headers:** Default Postman headers (`Accept: */*`)
+* **Body:** None (empty)
+* **Auth:** None
+
+#### Expected Result:
+* **HTTP Status Code:** `401 Unauthorized` or `403 Forbidden` (4xx Security Denial)
+* **Response Body:** Access blocked / empty or error response; no application records returned.
+
+#### Actual Result:
+Server responded with HTTP **`403 Forbidden`**. The Spring Security filter chain intercepted the unauthenticated request and blocked access to the candidate's applications table.
+
+#### Status:
+**PASS** ✅
