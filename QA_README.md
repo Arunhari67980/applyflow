@@ -649,25 +649,68 @@ When confirming deletion of a job opportunity via the browser modal, the backend
 
 ### 🚀 Upcoming Curriculum & Next Steps:
 
-With **Phase 1: Manual Testing** 100% complete and our defect verified and closed, we are now ready for **Phase 2: API Testing (Postman)**!
+With **Phase 1: Manual Testing** 100% complete and our defect verified and closed, we are actively executing **Phase 2: API Testing (Postman)**!
 
 * **Phase 2: API Testing with Postman & cURL:**
-  * Setting up Postman Collections and Environments for ApplyFlow.
-  * Testing raw REST HTTP endpoints directly without the browser UI.
-  * Inspecting Status Codes, Headers, and JSON Payloads.
-  * Writing automated JavaScript assertions (`pm.test()`, `pm.response.to.have.status()`).
+  * System Health Probes (`API_TC_001` - Completed ✅).
+  * Direct Authentication Testing (`POST /api/v1/auth/login` - Acquiring JWT Bearer Token).
+  * Protected Endpoints & Bearer Token Authentication.
+  * Direct CRUD on Applications via REST (`POST`, `GET`, `PUT`, `DELETE`).
+  * Boundary & Negative Status Code Verifications (`400`, `401`, `404`, `409`).
 * **Phase 3: Database Testing (SQL):**
   * Direct SQL queries against Neon PostgreSQL database.
 * **Phase 4: Automation Testing:**
   * Backend Unit & Integration Tests (JUnit 5, Mockito).
   * End-to-End Automation with Playwright.
-  * **Phase 2: API Testing (Postman / cURL):**
-    * Setting up Postman environments and collections.
-    * Direct endpoint testing against `https://applyflow-api-yiet.onrender.com`.
-    * Inspecting HTTP Status Codes (`200`, `201`, `204`, `400`, `401`, `404`, `409`).
-    * Automating assertions inside Postman test scripts (`pm.test()`, `pm.response.to.have.status()`).
-* **Sprint 3: Database Testing (SQL):**
-  * Direct SQL verification on Neon PostgreSQL (`SELECT`, `JOIN`, `CASCADE DELETE` verification).
-* **Sprint 4: Test Automation:**
-  * Backend Unit & Integration Tests (JUnit 5, Mockito).
-  * End-to-End Browser Automation (Playwright).
+
+---
+
+<br>
+
+## 7. Phase 2: API Testing Register (Postman)
+
+In modern cloud applications, API testing directly validates the core engine of the system over HTTP/HTTPS, bypassing the presentation layer (browser UI). This ensures security, data integrity, and response contract compliance for web browsers, mobile apps, and third-party integrations alike.
+
+<br>
+
+### `API_TC_001`: Actuator Health Probe & Server Heartbeat
+
+* **Module:** System Infrastructure & DevOps Health Monitoring
+* **Test Type:** Smoke Testing / Infrastructure Availability Check
+* **HTTP Method:** `GET`
+* **Endpoint URL:** `https://applyflow-api-yiet.onrender.com/actuator/health`
+* **Objective:** Verify that the Spring Boot backend server is online, connected to cloud resources, and responds with HTTP status 200 and a status of `UP` without requiring authentication headers.
+* **Preconditions:** Backend service is deployed and active on Render.
+
+#### Request Specification:
+* **Headers:** Default Postman headers (`Accept: */*`)
+* **Body:** None (empty)
+* **Auth:** None (Public endpoint / `permitAll()`)
+
+#### Postman Automated Test Script:
+```javascript
+pm.test("Status code is 200 OK", function () {
+    pm.response.to.have.status(200);
+});
+
+pm.test("Server health status is UP", function () {
+    var jsonData = pm.response.json();
+    pm.expect(jsonData.status).to.eql("UP");
+});
+```
+
+#### Expected Result:
+* **HTTP Status Code:** `200 OK`
+* **Response Body:**
+  ```json
+  {
+    "status": "UP"
+  }
+  ```
+* All Postman test assertions evaluate to PASS.
+
+#### Actual Result:
+Server responded with HTTP `200 OK`. Response body returned valid JSON `{"status": "UP"}`. Automated test assertions evaluated to PASS.
+
+#### Status:
+**PASS** ✅
