@@ -497,14 +497,14 @@ File downloaded successfully with filename `applyflow-applications.csv`. Opened 
 2. Clicking **OK**: Backend sends `DELETE /api/v1/applications/{id}`, returns HTTP success (204 No Content), the application row disappears from the table, and dashboard metrics update.
 
 #### Actual Result:
-* **Cancel Check:** Dialog appeared; clicking "Cancel" properly preserved the application (**PASSED**).
-* **Confirm (OK) Check:** Clicking "OK" caused the UI to throw an unhandled exception:
-  `Failed to execute 'json' on 'Response': Unexpected end of JSON input`
-* Application remained visible in the UI table.
-* Browser DevTools Console reported: `failed to load resource and server says 401`.
+* **Initial Test Run (Failed):**
+  * Cancel Check: Dialog appeared; clicking "Cancel" properly preserved the application (**PASSED**).
+  * Confirm (OK) Check: Clicking "OK" caused the UI to throw an unhandled exception: `Failed to execute 'json' on 'Response': Unexpected end of JSON input`. Application remained visible in the UI table.
+* **Verification Retest Run (Passed):**
+  * Following fix deployment (`879198d`), re-executed deletion against `Microsoft` record. Clicking "OK" on the confirmation modal cleanly removed the opportunity row from the table with no errors. Dashboard metrics automatically synced to 0.
 
 #### Status:
-**FAIL** ❌ *(Linked to Defect: `BUG_APP_001`)*
+**PASS** ✅ *(Defect `BUG_APP_001` Verified & Closed)*
 
 ---
 
@@ -598,6 +598,8 @@ A high-quality bug report provides developers with the exact technical evidence 
 * **Found in Environment:** Deployed Staging (`https://applyflow-nine.vercel.app` + `https://applyflow-api-yiet.onrender.com`)
 * **Severity:** **High (Major)** *(Core functional feature broken: user cannot delete created applications)*
 * **Priority:** **High (P1 / P2)** *(Must be resolved before full production release)*
+* **Status:** **CLOSED / VERIFIED FIXED** ✅
+* **Resolution Commit:** `879198d`
 * **Related Test Case:** `TC_APP_005`
 
 #### Defect Summary:
@@ -615,22 +617,15 @@ When confirming deletion of a job opportunity via the browser modal, the backend
 * Deletion succeeds cleanly with HTTP `204 No Content` (or valid JSON acknowledgement).
 * The modal closes, the deleted row is removed from the table, and dashboard counters decrement.
 
-#### Actual Behavior:
+#### Actual Behavior (Before Fix):
 * Red error banner displays: `Failed to execute 'json' on 'Response': Unexpected end of JSON input`.
 * Application remains visible on the page.
 * Console displays failed resource loading and 401 status.
 
-#### Technical Root Cause Analysis:
-1. In `ApplicationController.java`, the delete endpoint returns `void`:
-   ```java
-   @DeleteMapping("/{id}") void delete(@PathVariable UUID id){service.delete(id);}
-   ```
-   In Spring Boot, a controller method returning `void` without `@ResponseStatus(HttpStatus.NO_CONTENT)` defaults to HTTP `200 OK` with an empty response body (0 bytes).
-2. In `frontend/src/main.tsx`, the `api()` wrapper checks:
-   ```typescript
-   return response.status === 204 ? null : response.json();
-   ```
-   Because the status code is `200` rather than `204`, it invokes `response.json()` on an empty payload `""`, causing browser JavaScript to throw `SyntaxError: Unexpected end of JSON input`.
+#### Technical Root Cause & Code Fix:
+1. **Backend Fix (`Controllers.java`):** Added `@ResponseStatus(HttpStatus.NO_CONTENT)` on `delete()` method so Spring Boot returns standard HTTP `204 No Content`.
+2. **Frontend Fix (`main.tsx`):** Hardened the `api()` wrapper using `response.text()` with a fallback check (`text ? JSON.parse(text) : null`), preventing parser crashes on empty bodies.
+3. **QA Retest Verification:** Re-executed `TC_APP_005` on live staging site; confirmed deletion modal removes record and updates dashboard metrics with zero errors.
 
 ---
 
@@ -640,9 +635,9 @@ When confirming deletion of a job opportunity via the browser modal, the backend
 
 ### 📊 Sprint 1 Manual Testing Progress:
 * **Total Test Cases Executed:** **12**
-* **Passed:** **11** ✅
-* **Failed:** **1** ❌ (`TC_APP_005` - Application Deletion)
-* **Bugs Discovered & Logged:** **1** 🐞 (`BUG_APP_001` - Unexpected end of JSON input on deletion)
+* **Passed:** **12** ✅ (100% Pass Rate)
+* **Failed:** **0** ❌
+* **Bugs Discovered & Resolved:** **1 / 1** 🐞 *(100% Defect Resolution Rate)*
 * **Modules Covered:**
   * **Authentication:** User Registration (`TC_AUTH_001`), Duplicate Email Prevention (`TC_AUTH_002`), Password Boundary 7 Chars (`TC_AUTH_003`), Password Boundary 8 Chars (`TC_AUTH_004`), Invalid Email Equivalence Partitioning (`TC_AUTH_005`), Sign Out & Session Teardown (`TC_AUTH_006`), Returning User Sign In (`TC_AUTH_007`).
   * **Job Applications:** Create & Dashboard Sync (`TC_APP_001`), Search Filter & Zero Match Reset (`TC_APP_002`), State Transition & Audit Trail (`TC_APP_003`), CSV Data Export (`TC_APP_004`), Deletion Guardrail & Cascade (`TC_APP_005`), Application Edit & Mutation (`TC_APP_006`).
@@ -654,10 +649,18 @@ When confirming deletion of a job opportunity via the browser modal, the backend
 
 ### 🚀 Upcoming Curriculum & Next Steps:
 
-When you are ready to resume our testing mentorship, here is what we will tackle next:
+With **Phase 1: Manual Testing** 100% complete and our defect verified and closed, we are now ready for **Phase 2: API Testing (Postman)**!
 
-* **Sprint 2: Bug Resolution & API Testing:**
-  * **Bug Fixing & Retesting:** Resolving `BUG_APP_001` (making Spring Boot return `204 No Content` and verifying regression).
+* **Phase 2: API Testing with Postman & cURL:**
+  * Setting up Postman Collections and Environments for ApplyFlow.
+  * Testing raw REST HTTP endpoints directly without the browser UI.
+  * Inspecting Status Codes, Headers, and JSON Payloads.
+  * Writing automated JavaScript assertions (`pm.test()`, `pm.response.to.have.status()`).
+* **Phase 3: Database Testing (SQL):**
+  * Direct SQL queries against Neon PostgreSQL database.
+* **Phase 4: Automation Testing:**
+  * Backend Unit & Integration Tests (JUnit 5, Mockito).
+  * End-to-End Automation with Playwright.
   * **Phase 2: API Testing (Postman / cURL):**
     * Setting up Postman environments and collections.
     * Direct endpoint testing against `https://applyflow-api-yiet.onrender.com`.
