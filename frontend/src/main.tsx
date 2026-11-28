@@ -74,7 +74,9 @@ async function api(path: string, options: RequestInit = {}) {
       const body = await response.json().catch(() => null);
       throw new Error(body?.message || `Request failed with status ${response.status}`);
     }
-    return response.status === 204 ? null : response.json();
+    if (response.status === 204) return null;
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
   } catch (err) {
     console.error(`[ApplyFlow API Error] ${path}:`, err);
     throw err;

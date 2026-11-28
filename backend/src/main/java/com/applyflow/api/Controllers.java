@@ -3,6 +3,7 @@ package com.applyflow.api;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.*;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.time.*;
 import java.util.*;
@@ -20,7 +21,7 @@ class ApplicationController {
   @GetMapping Page<ApplicationResponse> list(@PageableDefault(size=20,sort="appliedDate",direction=Sort.Direction.DESC) Pageable page){return service.list(page);}
   @PostMapping ApplicationResponse create(@Valid @RequestBody ApplicationRequest request){return service.create(request);}
   @PutMapping("/{id}") ApplicationResponse update(@PathVariable UUID id,@Valid @RequestBody ApplicationRequest request){return service.update(id,request);}
-  @DeleteMapping("/{id}") void delete(@PathVariable UUID id){service.delete(id);}
+  @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) void delete(@PathVariable UUID id){service.delete(id);}
   @GetMapping(value="/export",produces="text/csv") @ResponseBody String export(){return service.csv();}
   @GetMapping("/{id}/history") List<HistoryResponse> history(@PathVariable UUID id){return service.timeline(id);}
 }
