@@ -714,3 +714,51 @@ Server responded with HTTP `200 OK`. Response body returned valid JSON `{"status
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `API_TC_002`: Direct Authentication & JWT Token Issuance
+
+* **Module:** Authentication API
+* **Test Type:** Functional API Testing / Security Credential & Token Exchange
+* **HTTP Method:** `POST`
+* **Endpoint URL:** `https://applyflow-api-yiet.onrender.com/api/v1/auth/login`
+* **Objective:** Verify that providing valid user credentials in a raw JSON payload returns HTTP 200 with an HMAC-SHA384 signed JWT bearer token and user metadata.
+* **Preconditions:** User `alex.tester.qa@example.com` is registered in the database.
+
+#### Request Specification:
+* **Headers:** `Content-Type: application/json`
+* **Body (raw JSON):**
+  ```json
+  {
+    "email": "alex.tester.qa@example.com",
+    "password": "Password@123"
+  }
+  ```
+
+#### Postman Automated Test Script:
+```javascript
+pm.test("Status code is 200 OK", function () {
+    pm.response.to.have.status(200);
+});
+
+pm.test("Response contains JWT token and user info", function () {
+    var jsonData = pm.response.json();
+    pm.expect(jsonData).to.have.property("token");
+    pm.expect(jsonData.email).to.eql("alex.tester.qa@example.com");
+    pm.environment.set("jwt_token", jsonData.token);
+});
+```
+
+#### Expected Result:
+* **HTTP Status Code:** `200 OK`
+* **Response Body:** JSON object containing `token` string, `userId`, `name`, and `email`.
+* Automated test assertions evaluate to PASS.
+
+#### Actual Result:
+Server responded with HTTP `200 OK`. Response returned signed JWT token (`eyJhbGciOiJIUzM4NCJ9...`), userId `8bf0f89d-a52b-49b1-a3e1-83044b4e42d1`, and user profile fields. Token successfully extracted into environment variable.
+
+#### Status:
+**PASS** ✅
