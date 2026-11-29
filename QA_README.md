@@ -818,3 +818,43 @@ Server returned HTTP `200 OK`. Response returned paginated structure with `total
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `API_TC_005`: Direct Resource Creation via REST POST & Full-Stack Sync
+
+* **Module:** Applications API (CRUD - Create)
+* **Test Type:** Functional API Testing / Data Creation & Cross-Layer Validation
+* **HTTP Method:** `POST`
+* **Endpoint URL:** `https://applyflow-api-yiet.onrender.com/api/v1/applications`
+* **Objective:** Verify that submitting a valid JSON opportunity payload to the protected POST endpoint creates a new database record, returns HTTP 200 with the populated record entity, and syncs to the frontend UI.
+* **Preconditions:** Valid JWT bearer token supplied in Authorization header.
+
+#### Request Specification:
+* **Headers:** `Authorization: Bearer <jwt_token>`, `Content-Type: application/json`
+* **Body (raw JSON):**
+  ```json
+  {
+    "companyName": "Amazon",
+    "jobTitle": "SDET 2 (Automation)",
+    "source": "LINKEDIN",
+    "jobType": "FULL_TIME",
+    "workMode": "REMOTE",
+    "appliedDate": "2026-11-29",
+    "priority": "HIGH",
+    "status": "APPLIED"
+  }
+  ```
+
+#### Expected Result:
+* **HTTP Status Code:** `200 OK`
+* **Response Body:** JSON object containing generated UUID `id`, `companyName: "Amazon"`, `jobTitle: "SDET 2 (Automation)"`, timestamps, and audit fields.
+* **Cross-Layer Sync:** Record immediately appears in the web application UI dashboard.
+
+#### Actual Result:
+Server responded with HTTP `200 OK` returning the created application record with populated fields. Cross-layer verification performed on live frontend (`https://applyflow-nine.vercel.app`): the `Amazon` opportunity immediately rendered in the dashboard table.
+
+#### Status:
+**PASS** ✅
