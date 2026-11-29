@@ -954,3 +954,32 @@ Server responded with HTTP `200 OK` streaming raw CSV text. Column headers (`com
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `API_TC_009`: Direct Resource Deletion & 204 No Content Verification
+
+* **Module:** Applications API (CRUD - Delete)
+* **Test Type:** Destructive API Testing / Protocol Contract & Code Fix Verification
+* **HTTP Method:** `DELETE`
+* **Endpoint URL:** `https://applyflow-api-yiet.onrender.com/api/v1/applications/{id}`
+* **Objective:** Verify that issuing a DELETE request to an owned application resource successfully deletes the database record and returns HTTP 204 No Content with an empty response body, confirming the backend fix for `BUG_APP_001`.
+* **Preconditions:** Valid JWT bearer token supplied; `Amazon` application created in `API_TC_005`.
+
+#### Request Specification:
+* **Headers:** `Authorization: Bearer <jwt_token>`
+* **Body:** None (empty)
+* **Auth:** Bearer Token
+
+#### Expected Result:
+* **HTTP Status Code:** `204 No Content`
+* **Response Body:** Empty (0 bytes).
+* **Cross-Layer Sync:** Record is removed from the web UI dashboard.
+
+#### Actual Result:
+Server responded with HTTP **`204 No Content`** and empty payload (0 bytes). Cross-verified in browser UI: the `Amazon` opportunity was cleanly unmounted from the dashboard table with 100% full-stack synchronization.
+
+#### Status:
+**PASS** ✅
