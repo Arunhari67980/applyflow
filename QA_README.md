@@ -858,3 +858,42 @@ Server responded with HTTP `200 OK` returning the created application record wit
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `API_TC_006`: Backend Schema Validation & Negative Error Handling
+
+* **Module:** Applications API (Validation & Data Integrity)
+* **Test Type:** Negative API Testing / Schema Boundary & Constraint Enforcement
+* **HTTP Method:** `POST`
+* **Endpoint URL:** `https://applyflow-api-yiet.onrender.com/api/v1/applications`
+* **Objective:** Verify that submitting invalid payloads with blank required fields (`companyName: ""`, `jobTitle: ""`) is intercepted by Jakarta `@Valid` constraints and handled gracefully with HTTP 400 Bad Request, without server 500 crashes.
+* **Preconditions:** Valid JWT bearer token supplied in Authorization header.
+
+#### Request Specification:
+* **Headers:** `Authorization: Bearer <jwt_token>`, `Content-Type: application/json`
+* **Body (raw JSON):**
+  ```json
+  {
+    "companyName": "",
+    "jobTitle": "",
+    "source": "LINKEDIN",
+    "jobType": "FULL_TIME",
+    "workMode": "REMOTE",
+    "appliedDate": "2026-11-29",
+    "priority": "HIGH",
+    "status": "APPLIED"
+  }
+  ```
+
+#### Expected Result:
+* **HTTP Status Code:** `400 Bad Request`
+* **Response Body:** `ApiError` payload with `"code": "VALIDATION_ERROR"` and detailed field error mappings.
+
+#### Actual Result:
+Server rejected the malformed payload with HTTP **`400 Bad Request`**. Backend validation intercepted blank fields before any database transaction occurred.
+
+#### Status:
+**PASS** ✅
