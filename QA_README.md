@@ -925,3 +925,32 @@ Server responded with HTTP `200 OK`. Verified aggregated counters: `totalApplica
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `API_TC_008`: Direct RFC-4180 CSV Data Stream & Content Negotiation
+
+* **Module:** Applications Reporting / Export Stream
+* **Test Type:** Data Extraction & Content-Type Negotiation
+* **HTTP Method:** `GET`
+* **Endpoint URL:** `https://applyflow-api-yiet.onrender.com/api/v1/applications/export`
+* **Objective:** Verify that the export endpoint streams raw RFC-4180 compliant CSV text directly with `Content-Type: text/csv`, containing accurate column headers and row values matching database records.
+* **Preconditions:** Valid JWT bearer token supplied; `Amazon` application exists in database.
+
+#### Request Specification:
+* **Headers:** `Authorization: Bearer <jwt_token>`
+* **Body:** None (empty)
+* **Auth:** Bearer Token
+
+#### Expected Result:
+* **HTTP Status Code:** `200 OK`
+* **Response Header:** `Content-Type: text/csv;charset=UTF-8`
+* **Response Body:** Plain text CSV formatted with header row and comma-separated values for the Amazon opportunity.
+
+#### Actual Result:
+Server responded with HTTP `200 OK` streaming raw CSV text. Column headers (`company,job_title,status,source,applied_date,priority`) and Amazon opportunity row values matched database records with 100% integrity.
+
+#### Status:
+**PASS** ✅
