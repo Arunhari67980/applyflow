@@ -790,3 +790,31 @@ Server responded with HTTP **`403 Forbidden`**. The Spring Security filter chain
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `API_TC_004`: Protected Endpoint Access with Bearer Token
+
+* **Module:** Applications API / Security Gate
+* **Test Type:** Positive Security Testing / Authorized Data Retrieval
+* **HTTP Method:** `GET`
+* **Endpoint URL:** `https://applyflow-api-yiet.onrender.com/api/v1/applications`
+* **Objective:** Verify that supplying a valid JWT bearer token in the `Authorization` header unlocks the endpoint and returns the candidate's paginated applications with HTTP 200 OK.
+* **Preconditions:** Valid JWT token acquired via `API_TC_002`.
+
+#### Request Specification:
+* **Headers:** `Authorization: Bearer <jwt_token>`
+* **Body:** None (empty)
+* **Auth:** Bearer Token
+
+#### Expected Result:
+* **HTTP Status Code:** `200 OK`
+* **Response Body:** Spring Data `Page` JSON payload containing `content`, `pageable`, `totalElements`, and `totalPages`.
+
+#### Actual Result:
+Server returned HTTP `200 OK`. Response returned paginated structure with `totalElements: 0` and `empty: true` (accurately reflecting the PostgreSQL database state following `TC_APP_005` deletion). Access successfully granted.
+
+#### Status:
+**PASS** ✅
