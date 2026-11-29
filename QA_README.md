@@ -897,3 +897,31 @@ Server rejected the malformed payload with HTTP **`400 Bad Request`**. Backend v
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `API_TC_007`: Direct Metric Aggregation & Pipeline Summary Verification
+
+* **Module:** Dashboard & Reporting API
+* **Test Type:** Analytical API Testing / Metrics & Aggregate Sync
+* **HTTP Method:** `GET`
+* **Endpoint URL:** `https://applyflow-api-yiet.onrender.com/api/v1/dashboard`
+* **Objective:** Verify that the dashboard endpoint accurately aggregates opportunity counts across time intervals (`last7Days`, `last30Days`) and categorizes status breakdowns (`byStatus`) reflecting recent POST creations.
+* **Preconditions:** Valid JWT bearer token supplied; `Amazon` application created in `API_TC_005`.
+
+#### Request Specification:
+* **Headers:** `Authorization: Bearer <jwt_token>`
+* **Body:** None (empty)
+* **Auth:** Bearer Token
+
+#### Expected Result:
+* **HTTP Status Code:** `200 OK`
+* **Response Body:** `DashboardResponse` object with `totalApplications: 1`, `byStatus.APPLIED: 1`, and calculated activity counters.
+
+#### Actual Result:
+Server responded with HTTP `200 OK`. Verified aggregated counters: `totalApplications: 1`, `last7Days: 1`, `last30Days: 1`, and `APPLIED: 1`, confirming real-time calculation accuracy across the REST API.
+
+#### Status:
+**PASS** ✅
