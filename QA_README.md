@@ -1060,3 +1060,48 @@ Query returned valid hash: `$2a$10$ABbhGjXMyBKoFcKMlf1ZmeuGM3gO5N2/i2he3IGvQuMta
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `DB_TC_003`: Relational Integrity & Foreign Key Constraint Enforcement
+
+* **Module:** Relational Integrity & Constraint Enforcement
+* **Test Type:** Negative Database Testing / Referential Integrity Guardrail
+* **Interface:** Neon SQL Query Console
+* **Objective:** Verify that the PostgreSQL database engine strictly enforces foreign key constraints (`REFERENCES app_user(id)`), rejecting any attempt to insert an orphaned application record referencing a non-existent `user_id`.
+* **Preconditions:** Neon PostgreSQL database is active.
+
+#### SQL Query (Negative Injection Attempt):
+```sql
+INSERT INTO job_application (
+    id, user_id, company_name, job_title, source, 
+    job_type, work_mode, applied_date, status, priority, 
+    created_at, updated_at
+) VALUES (
+    gen_random_uuid(), 
+    '00000000-0000-0000-0000-000000000000', 
+    'Orphan Corp', 
+    'Ghost Engineer', 
+    'OTHER', 
+    'FULL_TIME', 
+    'REMOTE', 
+    CURRENT_DATE, 
+    'APPLIED', 
+    'LOW', 
+    NOW(), 
+    NOW()
+);
+```
+
+#### Expected Result:
+PostgreSQL engine halts transaction and throws a Foreign Key Violation error (`SQLSTATE 23503`), preventing orphaned data insertion.
+
+#### Actual Result:
+Execution was blocked. PostgreSQL raised expected foreign key exception:
+`ERROR: insert or update on table "job_application" violates foreign key constraint "job_application_user_id_fkey" (SQLSTATE 23503)`
+`DETAIL: Key (user_id)=(00000000-0000-0000-0000-000000000000) is not present in table "app_user".`
+
+#### Status:
+**PASS** ✅
