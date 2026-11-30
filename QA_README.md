@@ -1174,3 +1174,43 @@ Query executed successfully. Result row:
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+## 9. Phase 4: Test Automation Register (SDET — JUnit 5 & Mockito)
+
+Automated testing executes test suites programmatically via build tools (Maven) and testing frameworks (JUnit 5, Mockito), providing instant regression protection across CI/CD delivery pipelines.
+
+<br>
+
+### `AUTO_TC_001`: Backend Unit Testing & Mockito Mock Isolation Suite
+
+* **Module:** Backend Application Services & Business Logic
+* **Test Type:** Automated Unit Testing / Mockito Stubbing & Isolation Verification
+* **Runner:** Maven Surefire / JUnit 5 Platform Provider
+* **Test Classes:** `ApplicationServiceTest`, `DashboardServiceTest`
+* **Objective:** Verify that automated unit tests validate service logic in complete isolation from the real database using Mockito stubs, verifying authorization rejection and status audit history tracking.
+* **Preconditions:** Maven wrapper (`mvnw`) installed; dependencies cached.
+
+#### Execution Command:
+```powershell
+cd backend
+.\mvnw.cmd test
+```
+
+#### Test Scenarios Covered:
+1. `updateRejectsApplicationOwnedByAnotherUser`: Asserts `NotFoundException` when attempting to mutate an opportunity belonging to a different user, and verifies `history.save()` is never invoked.
+2. `updateRecordsStatusTransition`: Verifies transition from `APPLIED` to `INTERVIEW` triggers an automatic status audit record via Mockito argument matching.
+3. `zeroApplicationsProduceZeroRates`: Verifies mathematical safety in dashboard rate computations when zero opportunities exist.
+
+#### Expected Result:
+* **Surefire Test Engine:** Executes all test methods with 0 failures, 0 errors, and 0 skipped.
+* **Build Outcome:** `BUILD SUCCESS`.
+
+#### Actual Result:
+Maven Surefire executed 3 automated unit tests across `ApplicationServiceTest` (2 tests) and `DashboardServiceTest` (1 test). All 3 passed in 1.031s total execution time. Outcome: `BUILD SUCCESS`.
+
+#### Status:
+**PASS** ✅
