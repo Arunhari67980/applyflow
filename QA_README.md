@@ -983,3 +983,46 @@ Server responded with HTTP **`204 No Content`** and empty payload (0 bytes). Cro
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+## 8. Phase 3: Database Testing Register (SQL on PostgreSQL)
+
+Database testing directly audits data at rest, table structures, relational constraints, and security hashing on PostgreSQL (Neon Cloud), ensuring data persistence and integrity independent of the API or UI layers.
+
+<br>
+
+### `DB_TC_001`: PostgreSQL Schema & Table Architecture Audit
+
+* **Module:** Relational Persistence Engine (PostgreSQL / Neon)
+* **Test Type:** Structural Database Testing / Schema Architecture Audit
+* **Interface:** Neon SQL Query Console
+* **Objective:** Verify that Flyway migrations successfully executed and provisioned all core relational business tables and metadata tracking tables in the `public` schema.
+* **Preconditions:** Neon PostgreSQL database is provisioned and reachable.
+
+#### SQL Query:
+```sql
+SELECT table_name 
+FROM information_schema.tables 
+WHERE table_schema = 'public' 
+ORDER BY table_name;
+```
+
+#### Expected Result:
+Query returns all 8 provisioned schema tables:
+* `app_user`
+* `flyway_schema_history`
+* `follow_up`
+* `interview`
+* `job_application`
+* `notification`
+* `status_history`
+* `user_profile`
+
+#### Actual Result:
+Query executed successfully on Neon PostgreSQL. Confirmed presence of all 8 relational tables matching the Flyway schema architecture.
+
+#### Status:
+**PASS** ✅
