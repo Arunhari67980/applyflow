@@ -1105,3 +1105,36 @@ Execution was blocked. PostgreSQL raised expected foreign key exception:
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `DB_TC_004`: Candidate Career Profile Persistence & Cross-Layer Audit
+
+* **Module:** Candidate Profile & Career Metadata
+* **Test Type:** Data at Rest Verification / Cross-Layer End-to-End Persistence
+* **Interface:** Neon SQL Query Console
+* **Objective:** Verify that career metadata submitted through the frontend application form (`TC_PROF_001`) persists into the `user_profile` table with exact field matching.
+* **Preconditions:** Profile updated via web interface.
+
+#### SQL Query:
+```sql
+SELECT headline, target_role, location, skills, updated_at 
+FROM user_profile;
+```
+
+#### Expected Result:
+Table row reflects exact submitted values for Headline (`Senior QA Automation Engineer | Lead SDET`), Target Role (`Lead QA Engineer`), Location (`Bangalore, India`), and Skills list with an active timestamp.
+
+#### Actual Result:
+Query returned populated record:
+* **Headline:** `Senior QA Automation Engineer | Lead SDET`
+* **Target Role:** `Lead QA Engineer`
+* **Location:** `Bangalore, India`
+* **Skills:** `Selenium, Playwright, JUnit 5, Java, SQL, Postman`
+* **Timestamp:** `2026-11-27 04:33:32.622044+00`
+Confirmed 100% data persistence from UI input down to the relational storage layer.
+
+#### Status:
+**PASS** ✅
