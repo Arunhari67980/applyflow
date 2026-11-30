@@ -1138,3 +1138,39 @@ Confirmed 100% data persistence from UI input down to the relational storage lay
 
 #### Status:
 **PASS** ✅
+
+---
+
+<br>
+
+### `DB_TC_005`: Relational INNER JOIN Integrity & Multi-Table Data Modeling
+
+* **Module:** Relational Data Modeling / Multi-Table Aggregation
+* **Test Type:** Integration Database Testing / Relational Multi-Table `JOIN` Verification
+* **Interface:** Neon SQL Query Console
+* **Objective:** Verify that `app_user.id` correctly connects to `user_profile.user_id` using an `INNER JOIN`, combining user authentication credentials with career metadata into a unified query result.
+* **Preconditions:** Registered user and populated profile exist in database.
+
+#### SQL Query:
+```sql
+SELECT 
+    u.id AS user_uuid,
+    u.name,
+    u.email,
+    p.headline,
+    p.target_role,
+    p.location
+FROM app_user u
+INNER JOIN user_profile p ON u.id = p.user_id
+WHERE u.email = 'alex.tester.qa@example.com';
+```
+
+#### Expected Result:
+PostgreSQL joins `app_user` with `user_profile` on matching UUID foreign key, outputting 1 unified record containing candidate name, email, headline, role, and location.
+
+#### Actual Result:
+Query executed successfully. Result row:
+`8bf0f89d-a52b-49b1-a3e1-83044b4e42d1` | `Alex Tester` | `alex.tester.qa@example.com` | `Senior QA Automation Engineer | Lead SDET` | `Lead QA Engineer` | `Bangalore, India`. Relational primary-foreign key relationship fully validated.
+
+#### Status:
+**PASS** ✅
